@@ -1,0 +1,871 @@
+%=====================================================================
+%  RAPPORT DE STAGE D'ÉTÉ — IBRAHIM OURHANIM
+%  Plateforme Web Riad Timskrine
+%  EMSI — Ingénierie Informatique et Réseaux (IIR)
+%  Année 2025-2026
+%=====================================================================
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ==============================================================================
+% PRÉAMBULE LATEX & CONFIGURATION DU DOCUMENT
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{anyfontsize}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tcolorbox}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{tocloft}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{pifont}
+\usepackage{ifthen}
+\usepackage{tikz}
+\usepackage[hidelinks,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\onehalfspacing
+
+% Chemins des images
+\graphicspath{{images/diagrammes/}{images/screenshots/}}
+
+% Couleurs
+\definecolor{emsigreen}{RGB}{46, 139, 87} % Vert EMSI approximatif
+\definecolor{codebg}{RGB}{245, 247, 250}
+\definecolor{codeframe}{RGB}{210, 215, 225}
+
+% Configuration des titres
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{emsigreen}}
+  {\chaptertitlename\ \thechapter}
+  {20pt}
+  {\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{black}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[C]{(\thepage)}
+
+% Style code source
+\lstdefinestyle{phpstyle}{
+    language=PHP,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    breaklines=true, frame=single, rulecolor=\color{codeframe}, tabsize=4
+}
+\lstdefinestyle{tsstyle}{
+    language=JavaScript,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    breaklines=true, frame=single, rulecolor=\color{codeframe}, tabsize=2
+}
+
+\newcommand{\placeholder}[1]{%
+  \begin{tcolorbox}[colback=yellow!8,colframe=emsigreen,title={Emplacement réservé : #1}]
+  \centering\vspace{1cm}\textit{Insérer ici : #1}\vspace{1cm}
+  \end{tcolorbox}
+}
+\newcommand{\smartfig}[4][0.9\textwidth]{%
+  \IfFileExists{images/diagrammes/#2}{%
+    \includegraphics[width=#1]{images/diagrammes/#2}%
+  }{%
+    \IfFileExists{images/screenshots/#2}{%
+      \includegraphics[width=#1]{images/screenshots/#2}%
+    }{%
+      \placeholder{#3}%
+    }%
+  }%
+}
+
+% Minitoc
+\renewcommand{\cftfigpresnum}{Figure }
+\renewcommand{\cfttabpresnum}{Tableau }
+\setlength{\cftfignumwidth}{2.5cm}
+\setlength{\cfttabnumwidth}{2.5cm}
+\begin{document}
+
+
+
+% ==============================================================================
+% PAGES LIMINAIRES
+% ==============================================================================
+\pagenumbering{roman}
+
+\chapter*{Dédicace}
+\addcontentsline{toc}{chapter}{Dédicace}
+\begin{center}
+    \textit{À mes chers parents, pour leur amour inconditionnel, leurs sacrifices et leur soutien inébranlable tout au long de mon parcours académique et personnel,}\\
+    \vspace{0.5cm}
+    \textit{À mes professeurs et encadrants de l'EMSI, pour leur rigueur, leurs conseils précieux et la qualité de leur enseignement,}\\
+    \vspace{0.5cm}
+    \textit{À l'équipe du Riad Timskrine, pour leur accueil chaleureux et leur confiance,}\\
+    \vspace{0.5cm}
+    \textit{À tous mes camarades de promotion et amis, qui ont partagé avec moi ces années d'apprentissage et de travail,}\\
+    \vspace{0.5cm}
+    \textit{Je dédie ce travail en signe de reconnaissance, de gratitude et de profond respect.}
+\end{center}
+\newpage
+
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+Je tiens tout d'abord à exprimer ma profonde gratitude envers Dieu qui m'a donné la force, la patience et la volonté d'accomplir ce travail.
+
+Mes remerciements s'adressent ensuite à la direction et au corps professoral de l'\textbf{École Marocaine des Sciences de l'Ingénieur (EMSI)} pour la formation d'excellence dispensée tout au long de mon cursus en \textbf{Ingénierie Informatique et Réseaux (IIR)}.
+
+Je tiens à exprimer ma reconnaissance sincère à mon encadrante académique, \textbf{Mme Farah Sniba}, pour son suivi rigoureux, ses conseils méthodologiques avisés et ses encouragements constants durant toutes les phases de réalisation de ce projet.
+
+Mes remerciements vont également à mon encadrant professionnel, \textbf{M. Soufiane El Kharoua}, ainsi qu'à l'équipe du \textbf{Riad Timskrine} pour leur accueil chaleureux, leur disponibilité et leur collaboration fructueuse qui ont grandement facilité la compréhension des processus métiers de l'hôtellerie de charme et de l'accueil touristique au Maroc.
+
+Enfin, je remercie l'ensemble des membres du jury d'avoir accepté d'évaluer ce travail de stage d'été.
+\newpage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This summer internship report presents the design and implementation of a modern, full-stack web-based management and reservation platform dedicated to \textbf{Riad Timskrine}, a boutique guesthouse located in the Ourika Valley near Marrakech, Morocco. The primary objective is to digitalize the riad's operational workflows and transform the customer booking experience.
+
+Built on a decoupled architecture featuring a \textbf{Next.js 16} frontend (React 19, TypeScript, Tailwind CSS) and a \textbf{Laravel 12} REST API backend with MySQL, the platform provides a dynamic public-facing portal for travelers to discover rooms, amenities, dining, spa services, excursions, and photo galleries. Customers can submit booking quote requests through an integrated form, which triggers automated notification emails via Gmail SMTP. On the administrative side, the platform offers a secure dashboard featuring dual authentication (Google OAuth 2.0 and traditional credentials), real-time KPI metrics with Recharts visualizations, and comprehensive CRUD management for rooms, reservations, dining orders, housekeeping tasks, and gallery content.
+
+\vspace{1cm}
+\noindent \textbf{Keywords:} Next.js 16, Laravel 12, React 19, TypeScript, Web Platform, Hotel Management, Online Booking, Google OAuth 2.0, Gmail SMTP, MySQL, REST API Architecture, Responsive Design.
+\newpage
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+Ce rapport de stage d'été détaille la conception et la réalisation d'une plateforme web complète de gestion et de réservation destinée au \textbf{Riad Timskrine}, établissement d'hébergement de charme situé dans la vallée de l'Ourika, au pied de l'Atlas, à 35 minutes de Marrakech. L'objectif principal de ce projet est de digitaliser l'ensemble des opérations hôtelières tout en modernisant l'expérience utilisateur des clients et du personnel.
+
+Développée selon une architecture \textbf{découplée} combinant un frontend \textbf{Next.js 16} (React 19, TypeScript, Tailwind CSS) et une API REST \textbf{Laravel 12} (PHP 8.2+, MySQL), la plateforme comprend une vitrine publique interactive permettant aux visiteurs de découvrir les chambres, les services (restauration, spa, excursions), la galerie photo et de soumettre des demandes de réservation. Les demandes sont enregistrées en base de données et transmises instantanément à l'établissement par courrier électronique (Gmail SMTP). Côté administration, une interface sécurisée intègre une authentification double (Google OAuth 2.0 et identifiants standards), un tableau de bord analytique avec graphiques de revenus et de réservations, ainsi qu'une gestion complète des chambres, réservations, commandes restaurant, tâches de ménage et galerie.
+
+\vspace{1cm}
+\noindent \textbf{Mots-clés :} Next.js 16, Laravel 12, React 19, TypeScript, Plateforme Web, Gestion Hôtelière, Réservation en Ligne, Google OAuth 2.0, Gmail SMTP, MySQL, Architecture REST API, Design Responsive.
+\newpage
+
+\chapter*{Glossaire}
+\addcontentsline{toc}{chapter}{Glossaire}
+\begin{description}[leftmargin=3.5cm,style=multiline]
+    \item[API] Application Programming Interface.
+    \item[CRUD] Create, Read, Update, Delete.
+    \item[CSRF] Cross-Site Request Forgery.
+    \item[EMSI] École Marocaine des Sciences de l'Ingénieur.
+    \item[KPI] Key Performance Indicator (Indicateur Clé de Performance).
+    \item[MVC] Model-View-Controller (Modèle-Vue-Contrôleur).
+    \item[OAuth] Open Authorization (Protocole standard d'autorisation sécurisée).
+    \item[ORM] Object-Relational Mapping (via Eloquent).
+    \item[SMTP] Simple Mail Transfer Protocol.
+    \item[SPA] Single Page Application.
+    \item[SQL] Structured Query Language.
+    \item[SSR] Server-Side Rendering.
+    \item[UI/UX] User Interface / User Experience.
+    \item[UML] Unified Modeling Language.
+\end{description}
+\newpage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\newpage
+
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\newpage
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% INTRODUCTION GÉNÉRALE
+% ==============================================================================
+\pagenumbering{arabic}
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+Le secteur de l'hôtellerie et du tourisme traverse, à l'échelle mondiale, une transformation numérique sans précédent. L'essor des technologies web, l'omniprésence des smartphones et l'évolution des comportements des voyageurs ont profondément redéfini les attentes en matière de recherche, de comparaison et de réservation d'hébergements. Selon l'Organisation Mondiale du Tourisme (UNWTO), plus de 65\,\% des réservations hôtelières sont désormais effectuées en ligne, et cette proportion ne cesse de croître d'année en année~[6]. Les plateformes de réservation telles que Booking.com, Airbnb et Expedia dominent le marché, imposant aux établissements indépendants un impératif de digitalisation pour rester compétitifs et visibles auprès de leur clientèle cible.
+
+Cette dynamique de digitalisation revêt une importance toute particulière pour le Maroc, pays où le tourisme constitue l'un des piliers stratégiques de l'économie nationale. La stratégie touristique marocaine, portée par la Vision 2030, ambitionne de faire du Royaume l'une des vingt premières destinations touristiques mondiales. Dans ce cadre, la modernisation numérique des établissements d'hébergement — notamment les riads et maisons d'hôtes, fleurons du tourisme de charme marocain — apparaît comme un levier essentiel pour améliorer l'attractivité, la compétitivité et la qualité de service de ces structures, souvent artisanales dans leur gestion.
+
+C'est précisément dans ce contexte que s'inscrit le cas du \textbf{Riad Timskrine}, un établissement d'hébergement de charme niché dans la vallée de l'Ourika, au pied des montagnes de l'Atlas, à environ 35 minutes de Marrakech. Ce riad, reconnu pour son cadre exceptionnel et son accueil personnalisé, s'appuyait jusqu'alors sur des processus largement manuels et des outils disparates (appels téléphoniques, échanges par e-mail, suivi sur tableur) pour gérer ses offres, ses réservations et ses opérations quotidiennes. Ce mode de fonctionnement, bien que fonctionnel à petite échelle, engendrait un manque de réactivité, une absence de traçabilité des demandes et une difficulté à analyser les performances commerciales. Le besoin d'une solution numérique centralisée, moderne et évolutive est devenu un enjeu stratégique pour l'établissement.
+
+C'est dans ce cadre que s'inscrit le projet réalisé durant mon stage d'été au sein du Riad Timskrine, portant sur la \textbf{conception et le développement d'une plateforme web complète de gestion et de réservation}. Ce projet vise à doter l'établissement d'une solution numérique performante, intuitive et centralisée, construite selon une architecture découplée moderne combinant un frontend \textbf{Next.js 16}~[2] (React 19~[5], TypeScript, Tailwind CSS~[4]) et une API REST \textbf{Laravel 12}~[1] avec base de données MySQL~[10].
+
+La plateforme permet non seulement de présenter avec élégance l'offre hôtelière (chambres, services, activités, galerie), mais aussi de simplifier l'interaction avec le client à travers un système dynamique de demande de réservation et de confirmation par courrier électronique (Gmail SMTP). Parallèlement, elle intègre un back-office d'administration sécurisé, doté d'une authentification moderne (Google OAuth 2.0~[3] et identifiants traditionnels), offrant au personnel un contrôle total sur les chambres, les réservations, les commandes restaurant, le ménage et la galerie, ainsi qu'un tableau de bord décisionnel doté de statistiques de revenus et de fréquentation.
+
+Le présent rapport est structuré en quatre chapitres qui accompagnent progressivement le lecteur depuis le cadrage du besoin jusqu'à la mise en œuvre opérationnelle de la solution :
+\begin{itemize}
+    \item \textbf{Le premier chapitre — Contexte général du projet} : présente le cadre institutionnel et professionnel du stage, analyse la situation existante au sein du Riad Timskrine, identifie les problématiques métier et définit les objectifs stratégiques de la plateforme ainsi que la méthodologie de gestion adoptée.
+    \item \textbf{Le deuxième chapitre — Analyse et conception} : détaille la modélisation du système à l'aide du langage UML (diagrammes de cas d'utilisation, de séquence et de classes), présente l'analyse fonctionnelle et non fonctionnelle, et décrit l'architecture logicielle retenue.
+    \item \textbf{Le troisième chapitre — Technologies et outils} : justifie les choix technologiques adoptés pour le développement (frameworks, langages, base de données, bibliothèques) et présente l'environnement de développement utilisé.
+    \item \textbf{Le quatrième chapitre — Mise en œuvre} : expose la réalisation concrète de la plateforme, le fonctionnement détaillé de chaque module, les interfaces utilisateur développées, les tests effectués et les résultats obtenus.
+\end{itemize}
+\newpage
+
+% ==============================================================================
+% CHAPITRE 1
+% ==============================================================================
+\chapter{Contexte général du projet}
+
+\section{Introduction}
+Ce premier chapitre pose les bases du projet de stage d'été. Il présente le cadre institutionnel et professionnel dans lequel le travail a été effectué, analyse la problématique rencontrée par le Riad Timskrine, définit les objectifs stratégiques à atteindre et détaille le cahier des charges ainsi que la méthodologie de gestion du projet.
+
+\section{Organisme d'accueil}
+Le stage s'est déroulé au sein du \textbf{Riad Timskrine}, établissement d'hébergement de charme situé dans la vallée de l'Ourika, au pied des montagnes de l'Atlas, à environ 35 minutes de Marrakech. Niché dans le village de Timskrine, le riad offre un havre de paix alliant architecture traditionnelle marocaine et confort moderne.
+
+L'établissement propose des services variés : hébergement en chambres et suites décorées avec soin, restauration marocaine et internationale, activités de bien-être (spa), excursions dans la vallée et les environs, ainsi qu'un service d'accueil personnalisé. En tant qu'élève ingénieur en \textbf{Ingénierie Informatique et Réseaux (IIR)} à l'\textbf{EMSI}, ma mission consistait à concevoir et réaliser une plateforme web moderne capable de digitaliser la totalité du parcours client et de l'administration opérationnelle du riad.
+
+\section{Contexte général du projet}
+L'industrie hôtelière mondiale, et en particulier le secteur du tourisme de charme au Maroc, connaît une mutation profonde liée à la digitalisation des services~[6]. Les voyageurs modernes s'attendent à pouvoir consulter les offres, visualiser les chambres, et initier une réservation directement en ligne, à toute heure et depuis n'importe quel terminal. Pour les petits établissements comme les riads, cette exigence impose une adaptation rapide sous peine de perdre une part significative de la clientèle potentielle au profit de concurrents mieux positionnés sur le web.
+
+Avant la réalisation de ce projet, le Riad Timskrine s'appuyait sur des processus traditionnels et semi-manuels pour gérer ses offres et ses réservations, créant un décalage significatif par rapport aux attentes des voyageurs modernes qui exigent des plateformes digitales réactives et intuitives.
+
+\section{Étude de l'existant}
+
+L'étude de l'existant constitue une étape fondamentale dans tout projet de développement logiciel. Elle permet de dresser un état des lieux précis de la situation actuelle, d'identifier les outils et processus en place, et de mettre en lumière leurs limites afin de mieux orienter la solution à développer. Dans le cas du Riad Timskrine, cette analyse a été menée à travers des entretiens approfondis avec le responsable de l'établissement, M. Soufiane El Kharoua, et l'observation directe des flux de travail quotidiens.
+
+\subsection{Outils et processus utilisés avant le projet}
+Avant la mise en place de la plateforme, le Riad Timskrine fonctionnait selon un mode opératoire essentiellement manuel et fragmenté, reposant sur les outils suivants :
+
+\begin{itemize}
+    \item \textbf{Téléphone et WhatsApp :} Les demandes de renseignements et de réservation étaient principalement reçues par appels téléphoniques ou messages WhatsApp. Le responsable répondait manuellement à chaque demande, en fournissant les tarifs, les disponibilités et les descriptions des chambres au cas par cas. Ce processus, bien que personnalisé, était chronophage et dépendant de la disponibilité immédiate du personnel.
+
+    \item \textbf{Courrier électronique (e-mail) :} Les échanges plus formels (confirmations de réservation, envoi de devis détaillés) transitaient par e-mail. Cependant, ces échanges n'étaient pas centralisés dans un système de gestion : les messages étaient dispersés dans la boîte de réception personnelle du responsable, sans classement automatique ni archivage structuré.
+
+    \item \textbf{Tableurs Excel et registres papier :} Le suivi des réservations, l'état d'occupation des chambres et la comptabilité étaient tenus manuellement sur des fichiers Excel ou des registres papier. Les mises à jour étaient effectuées à la main, sans mécanisme de validation automatique ni de détection de conflits (double réservation, par exemple).
+
+    \item \textbf{Réseaux sociaux (Facebook, Instagram) :} La promotion de l'établissement reposait principalement sur la publication de photos et de publications sur les réseaux sociaux. Si ces canaux offraient une certaine visibilité, ils ne permettaient ni la consultation structurée de l'offre (chambres, tarifs, disponibilités) ni la soumission de demandes de réservation en ligne.
+
+    \item \textbf{Absence de site web propre :} Le riad ne disposait d'aucun site web dédié présentant ses chambres, ses services et ses tarifs de manière structurée. Les clients potentiels devaient se fier aux informations partielles disponibles sur les réseaux sociaux ou contacter directement l'établissement.
+\end{itemize}
+
+\subsection{Limites identifiées}
+L'analyse des processus existants a mis en évidence plusieurs limites significatives :
+
+\begin{itemize}
+    \item \textbf{Perte de prospects et délai de réponse :} L'absence de formulaire de réservation en ligne contraignait les clients à attendre une réponse manuelle, parfois retardée en période de forte affluence. Ce délai entraînait une perte notable de clients potentiels au profit d'établissements concurrents proposant une réservation instantanée.
+
+    \item \textbf{Absence de traçabilité :} Les demandes reçues par téléphone, WhatsApp ou e-mail n'étaient pas enregistrées dans un système centralisé. Il était difficile de reconstituer l'historique des échanges avec un client ou de mesurer le taux de conversion des demandes en réservations effectives.
+
+    \item \textbf{Risque d'erreurs et de doublons :} Le suivi manuel sur tableur Excel exposait l'établissement à des risques d'erreurs de saisie, de double réservation d'une même chambre ou d'oubli de mise à jour des disponibilités.
+
+    \item \textbf{Absence de pilotage analytique :} Sans base de données structurée, l'établissement ne disposait d'aucun indicateur de performance (KPI) pour mesurer les revenus, analyser la saisonnalité de la demande ou évaluer l'efficacité de ses canaux d'acquisition.
+
+    \item \textbf{Image de marque en retrait :} L'absence de site web professionnel représentait un handicap en termes de crédibilité et de positionnement face aux établissements concurrents dotés de vitrines numériques modernes et attractives.
+\end{itemize}
+
+\subsection{Synthèse de l'étude de l'existant}
+
+Le tableau~\ref{tab:existant} synthétise les outils utilisés avant le projet, les processus associés et leurs principales limites.
+
+\begin{table}[H]
+    \centering
+    \caption{Synthèse des outils, processus et limites identifiés}
+    \label{tab:existant}
+    \begin{tabularx}{\textwidth}{>{{\raggedright\arraybackslash}}p{3cm} >{{\raggedright\arraybackslash}}X >{{\raggedright\arraybackslash}}X}
+        \toprule
+        \textbf{Outil / Canal} & \textbf{Processus associé} & \textbf{Limites} \\
+        \midrule
+        Téléphone / WhatsApp & Réception des demandes de renseignements et réservation & Dépendance à la disponibilité du personnel, pas de traçabilité \\
+        E-mail & Envoi de devis et confirmations & Échanges dispersés, pas de classement automatique \\
+        Excel / Papier & Suivi des réservations et de l'occupation & Risque d'erreurs, pas de détection de conflits \\
+        Réseaux sociaux & Promotion et visibilité en ligne & Informations partielles, pas de réservation possible \\
+        Aucun site web & — & Absence de vitrine numérique professionnelle \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Cette analyse a clairement établi le besoin d'une plateforme web centralisée, moderne et automatisée, capable de répondre aux exigences d'un établissement hôtelier souhaitant se positionner durablement dans l'écosystème touristique numérique.
+
+\section{Problématique}
+Les principales problématiques rencontrées par l'établissement étaient :
+\begin{itemize}
+    \item \textbf{Absence de centralisation des offres :} Les informations sur les chambres et services étaient diffusées via des brochures ou des échanges informels, rendant la mise à jour des tarifs et des détails fastidieuse.
+    \item \textbf{Gestion des réservations inefficace :} Les clients devaient contacter le riad par téléphone ou e-mail pour obtenir un devis, entraînant un risque élevé de perte de prospects et un temps de traitement très long.
+    \item \textbf{Manque de visibilité analytique :} L'établissement ne disposait d'aucun outil pour mesurer les revenus, suivre les réservations ou analyser la demande restaurant.
+    \item \textbf{Absence de sécurité moderne :} La gestion des accès d'administration n'était pas centralisée et manquait d'options d'authentification modernes telles que le SSO.
+\end{itemize}
+
+\section{Objectifs du projet}
+Pour résoudre ces problématiques, les objectifs clés assignés à la plateforme \textbf{Riad Timskrine} sont :
+\begin{enumerate}
+    \item \textbf{Digitaliser le processus de réservation} à travers un système fluide de demande de devis en ligne transmettant les informations directement au personnel via Gmail SMTP.
+    \item \textbf{Fournir une vitrine attrayante et responsive} présentant les chambres, services, activités et galerie photo pour valoriser l'expérience du riad.
+    \item \textbf{Mettre en place un back-office d'administration puissant et sécurisé} doté d'une double authentification (Google OAuth 2.0~[3] et identifiants classiques).
+    \item \textbf{Intégrer un tableau de bord décisionnel} offrant des KPI clairs et des notifications automatiques (nouveaux devis, réservations).
+\end{enumerate}
+
+\section{Solution proposée}
+Face aux limites identifiées lors de l'étude de l'existant, la solution proposée consiste à concevoir et développer une plateforme web centralisée et évolutive. Cette plateforme comporte deux volets principaux : un portail public (vitrine) permettant aux clients d'explorer les offres et de soumettre des demandes de devis, et un back-office sécurisé pour les administrateurs de l'établissement. Le choix s'est porté sur une architecture moderne basée sur le framework Laravel~[1] (PHP) en API et Next.js~[2] en frontend, garantissant la robustesse, la sécurité des données, et une maintenabilité optimale du code. Cette architecture respecte les principes de l'architecture REST~[9], offrant une séparation nette entre la logique métier et la présentation.
+
+\section{Résultats attendus}
+Le déploiement de cette nouvelle plateforme numérique vise à atteindre plusieurs résultats stratégiques :
+\begin{itemize}
+    \item \textbf{Amélioration de l'efficacité opérationnelle :} Centralisation de la gestion du catalogue et automatisation de la réception des demandes de devis.
+    \item \textbf{Augmentation de la visibilité en ligne :} Optimisation du référencement naturel (SEO) et mise en valeur du catalogue touristique.
+    \item \textbf{Meilleure expérience utilisateur (UX) :} Parcours client fluide, design moderne (responsive) et accès simplifié aux informations.
+    \item \textbf{Pilotage basé sur les données :} Suivi des indicateurs clés (KPI) et des statistiques de fréquentation via un tableau de bord analytique.
+\end{itemize}
+
+\section{Méthodologie Agile/Scrum}
+Le projet a été mené selon la méthodologie \textbf{Agile Scrum}~[8], structurée en sprints adaptés sur la période d'un mois du stage (du 01/07/2026 au 01/08/2026). Ce choix méthodologique se justifie par la nature itérative du projet, qui nécessitait des livraisons régulières et une capacité d'adaptation rapide aux retours de l'équipe du riad. Chaque sprint culminait par une démonstration fonctionnelle auprès du responsable de l'établissement, permettant de valider les livrables et d'ajuster les priorités pour le sprint suivant.
+
+\section{Diagramme de Gantt / Planification}
+La figure~\ref{fig:gantt} illustre le calendrier prévisionnel.
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.95\textwidth]{gantt.png}{Diagramme de Gantt}{}
+    \caption{Diagramme de Gantt prévisionnel (01/07/2026 -- 01/08/2026)}
+    \label{fig:gantt}
+\end{figure}
+
+Ce diagramme de Gantt représente la planification temporelle du projet sur la durée du stage. Il découpe le développement en six sprints successifs, chacun correspondant à un livrable précis : de l'analyse des besoins à la livraison finale.
+
+\begin{table}[H]
+    \centering
+    \caption{Planification des phases du projet (Stage 1 Mois)}
+    \label{tab:sprints}
+    \begin{tabularx}{\textwidth}{l X c}
+        \toprule
+        \textbf{Phase / Sprint} & \textbf{Objectif / Livrables} & \textbf{Durée} \\
+        \midrule
+        Sprint 1 & Analyse des besoins, conception UML, initialisation Next.js + Laravel & 6 jours \\
+        Sprint 2 & Modélisation de la base de données, authentification & 6 jours \\
+        Sprint 3 & Développement de la vitrine publique (Chambres, Services, Devis) & 6 jours \\
+        Sprint 4 & Développement du Back-Office Admin, Dashboard & 6 jours \\
+        Sprint 5 & Intégration Google OAuth, notifications Gmail SMTP & 4 jours \\
+        Sprint 6 & Tests, optimisations, livraison finale & 3 jours \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Conclusion}
+Ce chapitre a permis de définir précisément le contexte général du projet, les défis métier du Riad Timskrine et le cadrage fonctionnel de la plateforme. L'étude de l'existant a mis en lumière les limites concrètes des outils et processus manuels utilisés par l'établissement, justifiant pleinement la nécessité d'une solution numérique intégrée. Le chapitre suivant sera consacré à la phase d'analyse approfondie et de conception architecturale de la solution.
+
+\newpage
+
+% ==============================================================================
+% CHAPITRE 2
+% ==============================================================================
+\chapter{Analyse et conception}
+
+\section{Introduction}
+La phase d'analyse et de conception est une étape cruciale dans le cycle de vie du développement logiciel. Elle permet de modéliser avec précision le comportement attendu du système et de structurer la base de données ainsi que l'architecture logicielle avant toute écriture de code. Ce chapitre détaille les cas d'utilisation, l'architecture globale et les diagrammes de conception.
+
+\section{Étude fonctionnelle}
+L'étude fonctionnelle a pour objectif de traduire les besoins exprimés par l'établissement en spécifications techniques et fonctionnelles. Elle décrit ce que le système doit faire pour répondre aux attentes des différents utilisateurs. Cette étape s'est appuyée sur des entretiens avec l'équipe du Riad pour bien cerner le processus de réservation, la gestion du contenu et les exigences en matière de suivi administratif. Il en découle une séparation claire entre les fonctionnalités publiques destinées aux visiteurs et les outils de gestion réservés aux administrateurs.
+
+L'objectif principal de cette étude est de garantir que chaque fonctionnalité développée répond à un besoin métier réel et mesurable, et non à une simple exigence technique. Ainsi, chaque spécification fonctionnelle est directement reliée à une problématique identifiée lors de l'étude de l'existant.
+
+\section{Besoins fonctionnels}
+Le système doit couvrir deux grands périmètres d'utilisation, chacun répondant à des besoins métier spécifiques identifiés lors de l'étude de l'existant :
+
+\subsection{Côté Client (Vitrine Publique)}
+
+La partie publique de la plateforme vise à transformer l'expérience du visiteur en lui offrant un accès autonome, complet et attractif à l'ensemble de l'offre du Riad Timskrine :
+
+\begin{itemize}
+    \item \textbf{Consultation des chambres et suites :} Le visiteur peut parcourir l'ensemble des chambres disponibles avec photos haute résolution, descriptions détaillées, capacités d'accueil et tarifs. Cette fonctionnalité répond directement au problème de dispersion des informations identifié dans l'étude de l'existant : au lieu de devoir appeler ou envoyer un message pour connaître les tarifs et les disponibilités, le client accède instantanément à un catalogue complet et à jour.
+
+    \item \textbf{Découverte des services :} Une présentation structurée des services de restauration, spa, excursions et activités permet au visiteur de visualiser la richesse de l'offre sans interaction manuelle avec le personnel. Cela contribue à valoriser l'image de marque de l'établissement et à augmenter le panier moyen en mettant en avant des prestations complémentaires.
+
+    \item \textbf{Galerie photo et témoignages :} La galerie photo immersive et les témoignages clients renforcent la crédibilité de l'établissement et facilitent la prise de décision du visiteur. Ces éléments constituent un levier marketing puissant, remplaçant les publications dispersées sur les réseaux sociaux.
+
+    \item \textbf{Soumission d'une demande de réservation/devis :} Le formulaire interactif permet au client de soumettre une demande de devis personnalisée (dates, nombre de personnes, chambre souhaitée, services additionnels) à tout moment, sans dépendre de la disponibilité du personnel. Cette fonctionnalité résout directement le problème de perte de prospects lié au délai de réponse.
+
+    \item \textbf{Interface responsive :} L'interface est conçue pour s'adapter à tous les terminaux (smartphones, tablettes, ordinateurs), garantissant une expérience optimale quelle que soit la taille de l'écran. Le site est intégralement rédigé en français (\texttt{lang="fr"}).
+\end{itemize}
+
+\subsection{Côté Administrateur (Back-Office)}
+
+La partie administrative répond aux besoins de pilotage, de gestion opérationnelle et de suivi analytique de l'établissement :
+
+\begin{itemize}
+    \item \textbf{Authentification sécurisée (Email/Password \& Google OAuth 2.0)~[3] :} Le double mécanisme d'authentification garantit un accès sécurisé au back-office tout en offrant la commodité du SSO via Google. Cela répond au besoin de sécurité moderne identifié dans la problématique, en remplaçant l'accès non structuré aux données de gestion.
+
+    \item \textbf{Gestion complète (CRUD) des chambres, réservations et devis :} Les administrateurs peuvent créer, modifier, consulter et supprimer les chambres et les réservations depuis une interface centralisée. Ce module élimine la tenue manuelle sur tableur Excel et réduit le risque d'erreurs de saisie et de doublons.
+
+    \item \textbf{Gestion des commandes restaurant et tâches de ménage :} Ces modules transversaux permettent de coordonner les opérations internes (suivi des commandes en cuisine, planification du ménage par chambre) et de garantir la qualité de service.
+
+    \item \textbf{Gestion de la galerie photo :} L'administrateur peut ajouter, réorganiser et supprimer les photos affichées sur le site public, assurant une maîtrise totale du contenu marketing sans intervention technique externe.
+
+    \item \textbf{Tableau de bord avec KPI :} Le dashboard offre une vision synthétique et en temps réel des indicateurs clés de performance (revenus, nombre de réservations, taux d'occupation, commandes restaurant). Ce module comble l'absence totale de pilotage analytique identifiée lors de l'étude de l'existant.
+
+    \item \textbf{Notifications (devis reçus) :} Les notifications automatiques alertent l'administrateur dès la réception d'une nouvelle demande de devis, garantissant une réactivité optimale.
+\end{itemize}
+
+\subsection{Tableau de traçabilité besoins métier — fonctionnalités}
+
+Le tableau~\ref{tab:tracabilite} établit la correspondance entre les problématiques métier identifiées et les fonctionnalités développées pour y répondre :
+
+\begin{table}[H]
+    \centering
+    \caption{Traçabilité des besoins métier vers les fonctionnalités}
+    \label{tab:tracabilite}
+    \begin{tabularx}{\textwidth}{X X}
+        \toprule
+        \textbf{Besoin métier / Problématique} & \textbf{Fonctionnalité développée} \\
+        \midrule
+        Centraliser les informations (chambres, tarifs, services) & Vitrine publique avec catalogue dynamique \\
+        Réduire le délai de réponse aux prospects & Formulaire de demande de devis en ligne \\
+        Automatiser la notification des demandes & Envoi d'e-mail automatique via Gmail SMTP \\
+        Éliminer les erreurs de gestion manuelle & Module CRUD centralisé (chambres, réservations) \\
+        Disposer d'indicateurs de performance & Tableau de bord analytique avec KPI \\
+        Sécuriser l'accès à l'administration & Double authentification (OAuth 2.0 + credentials) \\
+        Valoriser l'image de marque en ligne & Site responsive avec galerie photo et SEO \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Besoins non fonctionnels}
+Au-delà des fonctionnalités métier, le système doit satisfaire plusieurs exigences transversales de qualité :
+\begin{itemize}
+    \item \textbf{Performance :} Temps de chargement des pages inférieur à 3 secondes, grâce au rendu côté serveur (SSR) offert par le App Router de Next.js~[2]. Les composants serveur permettent de pré-rendre le HTML côté serveur, réduisant le temps d'affichage initial et améliorant l'expérience utilisateur perçue.
+    \item \textbf{Sécurité :} Protection contre les attaques courantes (CSRF, injection SQL, XSS) assurée nativement par le framework Laravel~[1]. Mise en place d'un middleware de vérification du rôle administrateur pour protéger les routes sensibles de l'API. Hashage des mots de passe avec l'algorithme bcrypt.
+    \item \textbf{Ergonomie \& Design :} Interface moderne inspirée des standards du web actuel, responsive design adapté aux smartphones, tablettes et ordinateurs, grâce à l'utilisation de Tailwind CSS~[4] et de la bibliothèque de composants shadcn/ui.
+    \item \textbf{Disponibilité :} Architecture robuste basée sur le framework professionnel Laravel 12~[1], garantissant une stabilité élevée en environnement de production.
+    \item \textbf{Maintenabilité :} Code structuré selon les bonnes pratiques de développement (séparation des responsabilités, typage strict avec TypeScript, conventions de nommage Laravel), facilitant les évolutions futures et la reprise du code par d'autres développeurs.
+\end{itemize}
+
+\section{Méthode UML}
+Pour modéliser la solution logicielle de manière standardisée et compréhensible, nous avons adopté le langage de modélisation unifié UML (Unified Modeling Language). UML fournit un formalisme graphique qui facilite la conception orientée objet et permet de documenter les différents aspects du système avant le développement. Les diagrammes présentés dans la suite de ce chapitre couvrent trois perspectives complémentaires : la perspective fonctionnelle (cas d'utilisation), la perspective dynamique (diagrammes de séquence) et la perspective structurelle (diagramme de classes).
+
+\section{Identification des acteurs}
+Le système fait intervenir deux catégories d'acteurs principaux :
+\begin{enumerate}
+    \item \textbf{Le Visiteur / Client :} Utilisateur non authentifié naviguant sur le site public pour consulter les offres et soumettre des demandes de devis. Cet acteur représente tout internaute potentiellement intéressé par les services du riad. Il interagit exclusivement avec la partie vitrine de la plateforme et ne dispose d'aucun droit d'accès aux fonctionnalités d'administration.
+    \item \textbf{L'Administrateur :} Gestionnaire de l'établissement authentifié ayant un accès exclusif au tableau de bord back-office pour administrer les données et traiter les devis. Cet acteur est typiquement le responsable du riad ou un membre autorisé du personnel. Il accède à la plateforme via une page de connexion sécurisée et protégée, et dispose de droits complets de gestion (CRUD) sur l'ensemble des entités du système.
+\end{enumerate}
+
+\section{Diagramme de cas d'utilisation}
+La figure~\ref{fig:usecase} synthétise les cas d'utilisation principaux du système.
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.95\textwidth]{cas_utilisation.png}{Diagramme de cas d'utilisation}{}
+    \caption{Diagramme global des cas d'utilisation (UML)}
+    \label{fig:usecase}
+\end{figure}
+
+Ce diagramme UML met en évidence les deux acteurs principaux du système — le \textbf{Visiteur/Client} à gauche et l'\textbf{Administrateur} à droite — et recense l'ensemble de leurs interactions avec la plateforme.
+
+Du côté du \textbf{Visiteur}, les cas d'utilisation couvrent la navigation sur la vitrine publique : consultation des chambres et suites, découverte des services (restauration, spa, excursions), consultation de la galerie photo et, surtout, soumission d'une demande de devis via le formulaire interactif. Ce dernier cas d'utilisation est central dans la plateforme, car il constitue le point de conversion principal entre un simple visiteur et un prospect qualifié.
+
+Du côté de l'\textbf{Administrateur}, les cas d'utilisation englobent l'ensemble des opérations de gestion : authentification sécurisée (qui constitue un pré-requis — relation \texttt{<<include>>} — pour tout accès au back-office), gestion CRUD des chambres, des réservations, des commandes restaurant, des tâches de ménage et de la galerie photo, ainsi que la consultation du tableau de bord analytique. La relation \texttt{<<include>>} avec l'authentification garantit qu'aucune opération d'administration ne peut être effectuée sans vérification préalable de l'identité.
+
+Le choix de conception d'un système à deux acteurs distincts sans rôle intermédiaire (pas de rôle « employé » ou « réceptionniste » séparé) reflète la réalité opérationnelle du Riad Timskrine, un établissement de petite taille où le responsable assume l'ensemble des fonctions de gestion.
+
+\section{Diagrammes de séquence}
+
+\subsection{Processus 1 : Soumission d'une Demande de Devis (Client)}
+\begin{enumerate}
+    \item Le client remplit le formulaire de réservation sur la page d'accueil.
+    \item Next.js envoie une requête POST à l'API \texttt{/api/quotes}.
+    \item Le contrôleur valide les données et enregistre la demande en base.
+    \item Un e-mail de notification est envoyé à l'administrateur via Gmail SMTP.
+    \item L'administrateur consulte la demande depuis le dashboard.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.9\textwidth]{sequence_devis.png}{Séquence de devis}{}
+    \caption{Diagramme de séquence — Processus de demande de devis en ligne}
+    \label{fig:seq_devis}
+\end{figure}
+
+Ce diagramme de séquence modélise le flux complet d'une demande de devis, depuis l'action initiale du client jusqu'à la notification de l'administrateur. Il fait intervenir quatre objets principaux : le \textbf{Client} (acteur initiateur), le \textbf{Frontend Next.js} (interface utilisateur), l'\textbf{API Laravel} (logique métier) et le \textbf{Service Gmail SMTP} (envoi de notifications).
+
+Le flux se déroule comme suit : le client saisit ses informations dans le formulaire (nom, e-mail, dates de séjour, chambre souhaitée, nombre de personnes, message). Le frontend effectue une première validation côté client (champs obligatoires, format de l'e-mail) avant d'envoyer une requête HTTP POST à l'endpoint \texttt{/api/quotes} de l'API Laravel~[1]. Le contrôleur Laravel réceptionne la requête, applique une validation serveur rigoureuse (protection contre les injections, vérification des types et formats), puis persiste la demande dans la table \texttt{quote\_requests} de la base de données MySQL~[10]. Immédiatement après l'enregistrement, le contrôleur déclenche l'envoi d'un e-mail de notification à l'adresse de l'administrateur via le protocole SMTP de Gmail, contenant un récapitulatif de la demande. Enfin, une réponse de succès est retournée au frontend, qui affiche un message de confirmation au client.
+
+Ce processus garantit qu'aucune demande n'est perdue (persistance en base de données) et que l'administrateur est immédiatement alerté (notification e-mail), résolvant ainsi les deux problématiques majeures du système précédent.
+
+\subsection{Processus 2 : Authentification Administrateur via Google OAuth 2.0}
+\begin{enumerate}
+    \item L'admin accède à la page de login sécurisée et clique sur « Connexion avec Google ».
+    \item Redirection vers le serveur d'authentification Google OAuth 2.0.
+    \item L'utilisateur s'authentifie et accorde son consentement.
+    \item Google retourne un token et les informations de profil.
+    \item Le contrôleur vérifie l'e-mail, connecte la session et redirige vers le Dashboard.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.9\textwidth]{sequence_oauth.png}{Séquence OAuth}{}
+    \caption{Diagramme de séquence — Flux d'authentification Google OAuth 2.0}
+    \label{fig:seq_oauth}
+\end{figure}
+
+Ce diagramme de séquence détaille le flux d'authentification basé sur le protocole OAuth 2.0~[3][7], un standard industriel de délégation d'autorisation qui permet à l'administrateur de s'authentifier via son compte Google sans créer de mot de passe supplémentaire.
+
+Le flux implique quatre participants : l'\textbf{Administrateur} (acteur), le \textbf{Frontend Next.js}~[2], l'\textbf{API Laravel}~[1] et le \textbf{Serveur Google OAuth}~[3]. Lorsque l'administrateur clique sur le bouton « Connexion avec Google », le frontend redirige le navigateur vers le serveur d'autorisation de Google avec les paramètres requis (client ID, scope, redirect URI). L'administrateur s'authentifie auprès de Google et accorde son consentement pour partager ses informations de profil (nom, e-mail, photo). Google retourne un code d'autorisation au backend Laravel via l'URL de callback. Le contrôleur Laravel échange ce code contre un access token, récupère les informations de profil de l'utilisateur, puis vérifie que l'adresse e-mail correspond à un administrateur autorisé dans la base de données. Si la vérification est positive, une session authentifiée est créée et l'utilisateur est redirigé vers le tableau de bord. Dans le cas contraire, l'accès est refusé.
+
+Ce mécanisme offre un double avantage : il renforce la sécurité en s'appuyant sur l'infrastructure d'authentification robuste de Google (protection contre le phishing, authentification à deux facteurs), et il simplifie l'expérience utilisateur en éliminant la nécessité de mémoriser un mot de passe supplémentaire.
+
+\section{Diagramme de classes}
+La base de données MySQL~[10] est composée de plusieurs tables interconnectées :
+\begin{itemize}
+    \item \textbf{users} : Administrateurs (nom, email, mot de passe hashé).
+    \item \textbf{rooms} : Chambres et suites (nom, prix, capacité).
+    \item \textbf{reservations} : Réservations confirmées.
+    \item \textbf{quote\_requests} : Demandes de devis en attente.
+    \item \textbf{dining\_orders}, \textbf{housekeeping\_tasks}, \textbf{gallery\_images}, \textbf{settings}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.95\textwidth]{mcd.png}{Diagramme de classes}{}
+    \caption{Diagramme de classes et structure de données de la plateforme}
+    \label{fig:mcd}
+\end{figure}
+
+Ce diagramme de classes modélise la structure statique du système en représentant les entités métier, leurs attributs et les relations qui les lient. Il constitue le socle de la conception de la base de données relationnelle MySQL~[10] et reflète fidèlement les modèles Eloquent~[1] implémentés dans le backend Laravel.
+
+L'entité \textbf{User} représente les administrateurs du système. Elle contient les attributs d'identification (\texttt{name}, \texttt{email}), le mot de passe hashé (\texttt{password}) et les éventuelles informations de connexion OAuth (\texttt{google\_id}). Un utilisateur peut gérer plusieurs réservations et consulter le tableau de bord.
+
+L'entité \textbf{Room} modélise les chambres et suites de l'établissement avec leurs caractéristiques (nom, description, prix par nuit, capacité d'accueil, photos). Elle entretient une relation \textbf{1-N} (one-to-many) avec les entités \textbf{Reservation} et \textbf{QuoteRequest} : une chambre peut faire l'objet de plusieurs réservations ou demandes de devis au fil du temps.
+
+L'entité \textbf{Reservation} représente une réservation confirmée, avec un code de réservation unique (\texttt{booking\_code}), les dates de séjour, les informations du client et le statut. L'entité \textbf{QuoteRequest} représente une demande de devis en attente de traitement, contenant les coordonnées du prospect et les détails de la demande.
+
+Les entités \textbf{DiningOrder} et \textbf{HousekeepingTask} assurent la gestion transversale des opérations internes (commandes restaurant et tâches de ménage), tandis que \textbf{GalleryImage} gère le contenu multimédia de la vitrine publique avec un attribut \texttt{sort\_order} permettant de contrôler l'ordre d'affichage. Enfin, l'entité \textbf{Setting} stocke les paramètres de configuration du site sous forme de paires clé-valeur, offrant une flexibilité maximale pour les ajustements futurs.
+
+Le choix d'une modélisation relationnelle normalisée garantit l'intégrité référentielle des données grâce aux clés étrangères et aux contraintes définies lors des migrations Laravel.
+
+\begin{table}[H]
+    \centering
+    \caption{Structure schématique de la base de données Riad Timskrine}
+    \label{tab:schema}
+    \begin{tabularx}{\textwidth}{l l X}
+        \toprule
+        \textbf{Table} & \textbf{Clé Primaire} & \textbf{Champs Clés / Relations} \\
+        \midrule
+        \texttt{users} & \texttt{id} & \texttt{name}, \texttt{email}, \texttt{password} \\
+        \texttt{rooms} & \texttt{id} & \texttt{name}, \texttt{price}, \texttt{capacity} \\
+        \texttt{reservations} & \texttt{id} & \texttt{booking\_code}, \texttt{room\_id} $\rightarrow$ \texttt{rooms.id} \\
+        \texttt{quote\_requests} & \texttt{id} & \texttt{guest\_name}, \texttt{room\_id}, \texttt{check\_in} \\
+        \texttt{gallery\_images} & \texttt{id} & \texttt{image\_url}, \texttt{sort\_order} \\
+        \texttt{settings} & \texttt{id} & \texttt{key}, \texttt{value} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Étude conceptuelle}
+Le projet repose sur une architecture découplée (headless) qui s'apparente au patron de conception MVC, réparti entre le frontend et le backend :
+\begin{itemize}
+    \item \textbf{Modèles (Models) - Laravel~[1]} : Représentent les entités métier de la base de données MySQL~[10] via l'ORM Eloquent. Chaque modèle encapsule la logique d'accès aux données et les relations entre les entités, offrant une abstraction élégante de la couche de persistance.
+    \item \textbf{Vues (Views) - Next.js~[2]} : Construites avec React 19~[5] et Tailwind CSS~[4], elles génèrent les interfaces dynamiques adaptées à l'utilisateur. L'utilisation de composants serveur (Server Components) permet un rendu initial rapide, tandis que les composants clients gèrent l'interactivité.
+    \item \textbf{Contrôleurs (Controllers) - Laravel API~[1]} : Traitent les requêtes HTTP (REST~[9]) et coordonnent les échanges de données entre le frontend et la base de données. Chaque contrôleur expose des endpoints RESTful pour les opérations CRUD.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.95\textwidth]{architecture.png}{Architecture de la solution}{}
+    \caption{Architecture découplée de la plateforme Riad Timskrine}
+    \label{fig:architecture}
+\end{figure}
+
+Ce diagramme d'architecture illustre le flux de données au sein de la plateforme Riad Timskrine et la séparation des responsabilités entre les différentes couches techniques.
+
+À gauche, le \textbf{Client} (navigateur web ou appareil mobile) interagit avec le \textbf{Frontend Next.js}~[2], qui assure le rendu des interfaces utilisateur. Le frontend communique exclusivement avec le \textbf{Backend Laravel}~[1] via des requêtes HTTP REST~[9] (GET, POST, PUT, DELETE) envoyées à des endpoints API bien définis. Le backend, qui constitue la couche logique métier, traite ces requêtes, applique les règles de validation et de sécurité, puis interagit avec la \textbf{base de données MySQL}~[10] via l'ORM Eloquent pour lire ou persister les données.
+
+Le choix d'une architecture découplée (headless) présente plusieurs avantages stratégiques : premièrement, elle permet une évolution indépendante du frontend et du backend, facilitant les mises à jour et les améliorations futures. Deuxièmement, elle ouvre la possibilité de connecter d'autres clients (application mobile, par exemple) à la même API sans modification du backend. Enfin, elle améliore la sécurité en isolant la logique métier et la base de données de la couche de présentation.
+
+Le flux de notification par e-mail est également représenté : lorsqu'un événement significatif survient (nouvelle demande de devis), le backend déclenche l'envoi d'un e-mail via le \textbf{service Gmail SMTP}, assurant une communication proactive avec l'administrateur.
+
+\section{Conclusion}
+La phase de conception a permis d'établir une modélisation rigoureuse du système à travers les diagrammes UML (cas d'utilisation, séquence, classes) et de définir une architecture logicielle découplée robuste et évolutive. Chaque diagramme a été accompagné d'une analyse détaillée expliquant les acteurs, les interactions et les choix de conception. Le chapitre suivant présente les technologies et outils utilisés pour la réalisation.
+
+\newpage
+
+% ==============================================================================
+% CHAPITRE 3
+% ==============================================================================
+\chapter{Technologies et outils}
+
+\section{Introduction}
+Ce chapitre détaille la concrétisation technique du projet Riad Timskrine. Il présente l'environnement de développement, les choix technologiques retenus, ainsi que les outils utilisés. Chaque technologie est justifiée par rapport aux exigences fonctionnelles et non fonctionnelles définies au chapitre précédent.
+
+\section{Technologies utilisées}
+Le développement de la plateforme s'appuie sur des technologies modernes, pérennes et performantes :
+\begin{itemize}
+    \item \textbf{Backend :} PHP 8.2+ et Laravel 12.0~[1] (Framework Web moderne, ORM Eloquent, système de routage avancé).
+    \item \textbf{Authentification Tierce :} Intégration transparente de Google OAuth 2.0~[3], conforme au standard RFC 6749~[7].
+    \item \textbf{Base de Données :} MySQL~[10] pour la persistance relationnelle des données.
+    \item \textbf{Frontend :} Next.js 16.2~[2] (React 19~[5]), Tailwind CSS 4~[4], shadcn/ui.
+    \item \textbf{Service de Messagerie :} Gmail SMTP pour l'envoi fiable des notifications de devis.
+\end{itemize}
+
+\section{Frameworks et bibliothèques}
+Le projet tire parti d'un écosystème de bibliothèques modernes et éprouvées :
+\begin{itemize}
+    \item \textbf{Laravel 12.0~[1] :} Choisi pour sa structure API élégante, son ORM puissant (Eloquent) et sa sécurité intégrée contre les vulnérabilités courantes (CSRF, XSS, injection SQL). Laravel offre également un système de migration de base de données permettant de versionner le schéma de données et de le reproduire facilement dans différents environnements.
+    \item \textbf{Next.js 16~[2] :} Framework React~[5] permettant le rendu côté serveur (SSR) pour de meilleures performances et un SEO optimisé. L'App Router de Next.js 16 introduit les Server Components, qui permettent de réduire la taille du JavaScript envoyé au client et d'améliorer significativement les temps de chargement.
+    \item \textbf{Tailwind CSS~[4] :} Utilisé pour le design frontend, offrant une grande flexibilité de stylisation avec une approche orientée utilitaires pour créer une interface responsive sans lourdeur de code. La version 4 de Tailwind CSS apporte des améliorations de performance et une configuration simplifiée.
+\end{itemize}
+
+\section{Base de données}
+La persistance des données est assurée par un Système de Gestion de Base de Données Relationnelle (SGBDR), à savoir \textbf{MySQL}~[10]. Le choix de MySQL se justifie par sa fiabilité, ses performances élevées pour les applications web, et sa parfaite intégration avec l'ORM Eloquent de Laravel~[1]. La base de données héberge l'ensemble des entités du projet (utilisateurs, chambres, réservations, devis, paramètres) tout en assurant l'intégrité référentielle grâce aux clés étrangères définies lors des migrations.
+
+\section{Outils de développement}
+La réalisation de la plateforme s'est appuyée sur plusieurs outils de développement professionnels :
+\begin{itemize}
+    \item \textbf{Environnement IDE :} Visual Studio Code et Cursor, configurés avec des extensions d'assistance pour PHP, Laravel et React.
+    \item \textbf{Serveur Local :} \texttt{php artisan serve} et \texttt{next dev} pour l'environnement de développement local.
+    \item \textbf{Versionnement :} Git pour le contrôle de version et le suivi des modifications du code source.
+\end{itemize}
+
+\section{Conclusion}
+Ce chapitre a permis de justifier les choix technologiques adoptés pour la réalisation de la plateforme. L'utilisation combinée de Laravel~[1], MySQL~[10] et d'outils frontend modernes (Next.js~[2], React~[5], Tailwind CSS~[4]) offre une base technique solide, sécurisée et hautement performante. Ces technologies préparent le terrain pour la mise en œuvre effective de la solution, détaillée dans le chapitre suivant.
+
+\newpage
+
+% ==============================================================================
+% CHAPITRE 4
+% ==============================================================================
+\chapter{Mise en œuvre}
+
+\section{Architecture de la solution}
+La structure du projet respecte les conventions de l'architecture découplée choisie :
+\begin{itemize}
+    \item \textbf{Backend (Laravel~[1])} :
+    \begin{itemize}
+        \item \texttt{app/Models/} : Contient l'ensemble des modèles Eloquent (Room.php, Reservation.php, QuoteRequest.php).
+        \item \texttt{app/Http/Controllers/Api/} : Héberge les contrôleurs API REST~[9].
+        \item \texttt{routes/api.php} : Fichier central de définition des routes de l'API.
+    \end{itemize}
+    \item \textbf{Frontend (Next.js~[2])} :
+    \begin{itemize}
+        \item \texttt{app/dashboard/} : Pages de l'administration protégées par middleware.
+        \item \texttt{components/site/} et \texttt{components/ui/} : Composants React~[5] réutilisables.
+        \item \texttt{lib/api.ts} : Couche d'abstraction des appels HTTP vers l'API Laravel.
+    \end{itemize}
+\end{itemize}
+
+\section{Mise en œuvre}
+Afin de garantir une expérience utilisateur fluide et d'assurer de bonnes performances, plusieurs stratégies d'optimisation ont été implémentées.
+
+\subsection{Stratégie d'Optimisation des Performances Web}
+\begin{itemize}
+    \item \textbf{App Router Next.js~[2] :} La page d'accueil est un Server Component qui assemble les sections, garantissant un rendu rapide. Cette approche permet de réduire le bundle JavaScript envoyé au client, car le code des Server Components est exécuté exclusivement côté serveur et seul le HTML résultant est transmis au navigateur.
+    \item \textbf{Polices optimisées :} Chargement avec \texttt{display: swap} pour limiter le blocage d'affichage. Cette technique permet au navigateur d'afficher immédiatement le texte avec une police de substitution, puis de basculer vers la police définitive une fois celle-ci chargée, éliminant le phénomène de « flash of invisible text » (FOIT).
+\end{itemize}
+
+\subsection{Stratégie de Référencement Naturel (SEO)}
+\begin{itemize}
+    \item \textbf{Métadonnées dynamiques} : Titre et description optimisés dans \texttt{app/layout.tsx}. Les métadonnées sont configurées via l'API \texttt{metadata} de Next.js~[2], permettant de définir le titre, la description, les balises Open Graph et les informations structurées pour chaque page.
+    \item \textbf{Balisage Sémantique} : Utilisation rigoureuse de la hiérarchie HTML5 (\texttt{<html lang="fr">}). Le respect de la structure sémantique (\texttt{<header>}, \texttt{<main>}, \texttt{<section>}, \texttt{<footer>}) facilite l'indexation par les moteurs de recherche et améliore l'accessibilité.
+\end{itemize}
+
+\section{Fonctionnalités développées}
+Le développement a permis de concrétiser les différents modules identifiés lors de la spécification des besoins. Les sous-sections suivantes décrivent le fonctionnement détaillé de chaque module.
+
+\subsection{Module Vitrine Publique}
+La vitrine publique constitue la face visible de la plateforme, accessible sans authentification. Elle est composée de plusieurs sections dynamiques :
+
+\begin{itemize}
+    \item \textbf{Section Hero :} En-tête visuel de la page d'accueil, affichant une image immersive du riad avec un message d'accueil et un bouton d'appel à l'action redirigeant vers le formulaire de réservation. Ce composant est rendu côté serveur (Server Component) pour un affichage instantané.
+
+    \item \textbf{Catalogue des chambres :} Chaque chambre est présentée sous forme de carte interactive comprenant une photo principale, le nom de la chambre, sa capacité d'accueil, le prix par nuit et un bouton de détail. Les données sont récupérées dynamiquement depuis l'API Laravel~[1] via l'endpoint \texttt{GET /api/rooms}, garantissant que le contenu est toujours à jour avec les modifications effectuées dans le back-office.
+
+    \item \textbf{Présentation des services :} Les services (restauration, spa, excursions) sont affichés dans des sections dédiées avec des icônes, des descriptions et des visuels. Cette organisation permet au visiteur de visualiser l'ensemble de l'offre sans navigation complexe.
+\end{itemize}
+
+\subsection{Module de Demande de Devis}
+Le formulaire de demande de devis est le cœur fonctionnel de la partie publique. Son fonctionnement suit un flux en plusieurs étapes :
+
+\begin{enumerate}
+    \item \textbf{Saisie :} Le client remplit les champs requis (nom complet, adresse e-mail, numéro de téléphone, dates d'arrivée et de départ, nombre de personnes, chambre souhaitée, message complémentaire).
+    \item \textbf{Validation côté client :} Les champs obligatoires sont vérifiés en temps réel (format e-mail, dates cohérentes, nombre de personnes > 0). Des messages d'erreur explicites guident l'utilisateur en cas de saisie incorrecte.
+    \item \textbf{Envoi :} Une requête HTTP POST est envoyée à l'endpoint \texttt{/api/quotes} de l'API Laravel~[1] avec les données sérialisées en JSON.
+    \item \textbf{Validation serveur :} Le contrôleur Laravel applique une validation rigoureuse des données (types, formats, longueurs maximales) et les sanitise pour prévenir toute injection.
+    \item \textbf{Persistance :} La demande validée est enregistrée dans la table \texttt{quote\_requests} de la base MySQL~[10].
+    \item \textbf{Notification :} Un e-mail récapitulatif est automatiquement envoyé à l'administrateur via Gmail SMTP, contenant l'ensemble des détails de la demande.
+    \item \textbf{Confirmation :} Un message de succès est affiché au client, confirmant la bonne réception de sa demande.
+\end{enumerate}
+
+\subsection{Module d'Authentification}
+Le système d'authentification du back-office propose deux mécanismes complémentaires :
+
+\begin{itemize}
+    \item \textbf{Authentification classique (email/mot de passe) :} L'administrateur saisit ses identifiants dans le formulaire de connexion. Le mot de passe est comparé au hash bcrypt stocké en base de données. En cas de correspondance, une session authentifiée est créée et l'utilisateur est redirigé vers le tableau de bord.
+
+    \item \textbf{Authentification Google OAuth 2.0~[3][7] :} En cliquant sur le bouton « Connexion avec Google », l'administrateur est redirigé vers le serveur d'authentification de Google. Après authentification et consentement, Google retourne un code d'autorisation que le backend échange contre un access token. Les informations de profil (nom, e-mail) sont récupérées et vérifiées contre la liste des administrateurs autorisés.
+\end{itemize}
+
+La page de connexion est protégée par un paramètre secret dans l'URL (\texttt{?secret=...}), ce qui masque son existence aux visiteurs non autorisés. Toutes les routes du dashboard sont protégées par un middleware qui vérifie la présence d'une session authentifiée valide à chaque requête.
+
+\subsection{Module Dashboard Analytique}
+Le tableau de bord offre à l'administrateur une vision synthétique et en temps réel de l'activité de l'établissement :
+
+\begin{itemize}
+    \item \textbf{KPI principaux :} Nombre total de réservations, revenu cumulé, nombre de demandes de devis en attente, taux d'occupation. Ces indicateurs sont calculés dynamiquement à partir des données de la base MySQL~[10] et affichés sous forme de cartes visuelles.
+
+    \item \textbf{Graphiques de fréquentation :} Des graphiques interactifs réalisés avec la bibliothèque Recharts visualisent l'évolution des réservations et des revenus sur des périodes paramétrables (semaine, mois, année). Ces visualisations permettent d'identifier les tendances saisonnières et d'adapter la stratégie tarifaire.
+
+    \item \textbf{Notifications en temps réel :} Les nouvelles demandes de devis sont signalées par un badge de notification, alertant l'administrateur dès qu'un prospect soumet une demande.
+\end{itemize}
+
+\subsection{Modules CRUD (Chambres, Réservations, Galerie)}
+Chaque module de gestion suit le patron CRUD standard, exposé via des endpoints API RESTful~[9] :
+
+\begin{itemize}
+    \item \textbf{Création (Create) :} L'administrateur remplit un formulaire de création (nouvelle chambre, nouvelle réservation, nouvelle image de galerie). Les données sont validées côté client et serveur, puis insérées en base de données.
+    \item \textbf{Lecture (Read) :} Les listes paginées affichent l'ensemble des enregistrements avec recherche et filtrage. Le clic sur un élément ouvre une vue détaillée.
+    \item \textbf{Mise à jour (Update) :} L'administrateur peut modifier les informations d'un enregistrement existant. Les modifications sont soumises via une requête PUT à l'API et appliquées en base.
+    \item \textbf{Suppression (Delete) :} La suppression d'un enregistrement nécessite une confirmation préalable pour éviter les suppressions accidentelles. Une requête DELETE est envoyée à l'API, qui vérifie l'absence de dépendances avant de procéder.
+\end{itemize}
+
+\section{Interfaces de l'application}
+
+\subsection{Portail Public (Vitrine Client)}
+\textbf{1. Page d'Accueil :} La page d'accueil constitue le premier point de contact entre le visiteur et l'établissement. Elle est structurée en sections verticales successives : la bannière Hero en plein écran avec un message d'accueil et un bouton d'appel à l'action, suivie du catalogue des chambres, de la présentation des équipements et services, et de la galerie photo immersive. L'ensemble est rendu côté serveur via les Server Components de Next.js~[2], assurant un temps d'affichage initial rapide (voir figure~\ref{fig:ui_home_hero}).
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.9\textwidth]{hero.png}{Page d'accueil}{}
+    \caption{Interface de la page d'accueil — En-tête et bannière principale}
+    \label{fig:ui_home_hero}
+\end{figure}
+
+\textbf{2. Formulaire de Réservation / Demande de Devis :} Le formulaire est conçu pour être intuitif et rapide à remplir. Il collecte les informations essentielles (coordonnées du client, dates de séjour, préférences de chambre, nombre de personnes) dans un design épuré et responsive. La validation en temps réel guide l'utilisateur à chaque étape, et la soumission déclenche automatiquement l'envoi d'un e-mail récapitulatif à l'administrateur via Gmail SMTP. Un message de confirmation rassure le client sur la bonne prise en compte de sa demande (voir figure~\ref{fig:ui_booking}).
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.9\textwidth]{formulaire_reservation.png}{Formulaire de réservation}{}
+    \caption{Formulaire interactif de réservation et de demande de devis personnalisée}
+    \label{fig:ui_booking}
+\end{figure}
+
+\subsection{Back-Office Administrateur}
+\textbf{1. Page de Connexion Sécurisée :} La page de connexion propose deux modes d'authentification : le mode classique (e-mail et mot de passe) et le mode Google OAuth 2.0~[3]. L'interface est volontairement épurée et professionnelle, avec un design centré et des boutons distincts pour chaque mode de connexion. La protection par paramètre secret dans l'URL (\texttt{?secret=...}) masque l'existence de cette page aux visiteurs non autorisés, ajoutant une couche de sécurité supplémentaire par l'obscurité (voir figure~\ref{fig:ui_login}).
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.75\textwidth]{login.png}{Page de login}{}
+    \caption{Interface d'authentification administrateur – Double mécanisme}
+    \label{fig:ui_login}
+\end{figure}
+
+\textbf{2. Tableau de Bord analytique (Dashboard) :} Le dashboard est l'interface centrale de pilotage de l'établissement. Il présente en haut de page les métriques clés sous forme de cartes synthétiques (nombre de réservations, revenu total, demandes en attente), puis des graphiques interactifs de fréquentation et de revenus réalisés avec la bibliothèque Recharts. La navigation latérale donne accès aux différents modules de gestion (chambres, réservations, commandes, ménage, galerie). L'ensemble des données est rafraîchi à chaque chargement de page pour refléter l'état actuel de l'activité (voir figure~\ref{fig:ui_dashboard}).
+
+\begin{figure}[H]
+    \centering
+    \smartfig[0.9\textwidth]{dashboard.png}{Tableau de bord}{}
+    \caption{Tableau de bord d'administration – KPI et métriques en temps réel}
+    \label{fig:ui_dashboard}
+\end{figure}
+
+\section{Tests et validation}
+Le projet a fait l'objet d'une campagne de tests complète visant à valider la robustesse et la fiabilité de chaque module :
+
+\begin{itemize}
+    \item \textbf{Tests d'Intégration (API Laravel~[1])} : Chaque endpoint de l'API a été testé manuellement pour vérifier le bon fonctionnement des opérations CRUD. Les scénarios testés incluent : la création d'une chambre avec tous les champs valides, la tentative de création avec des données invalides (vérification du rejet), la modification du prix d'une chambre existante, la suppression d'une réservation et la vérification de la mise à jour en cascade.
+
+    \item \textbf{Tests de Validation des Formulaires} : Le formulaire de demande de devis a été soumis avec différentes combinaisons de données : champs obligatoires manquants (vérification du message d'erreur), format d'e-mail invalide, dates incohérentes (date de départ antérieure à la date d'arrivée), et soumission complète et valide (vérification de l'enregistrement en base et de l'envoi de l'e-mail).
+
+    \item \textbf{Tests Cross-Browser \& Mobile} : Le responsive design a été validé sur plusieurs terminaux et navigateurs : Google Chrome (desktop et mobile), Mozilla Firefox, Safari (iOS), et Microsoft Edge. La bonne adaptation de l'interface aux différentes tailles d'écran (mobile 375px, tablette 768px, desktop 1440px) a été vérifiée sur chaque page.
+
+    \item \textbf{Tests de Sécurité} : Vérification du bon fonctionnement du middleware d'authentification (accès refusé aux routes protégées sans session valide), test de la protection CSRF sur les formulaires, et validation du mécanisme OAuth 2.0~[3] avec un compte Google autorisé et un compte non autorisé.
+\end{itemize}
+
+\section{Résultats obtenus}
+Les résultats obtenus à l'issue de la phase de développement sont très satisfaisants. La plateforme livrée est entièrement fonctionnelle, rapide et responsive. Les tests ont validé la robustesse des formulaires de demande de devis et la sécurité de l'espace administrateur. De plus, l'interface du tableau de bord offre à l'établissement une lisibilité immédiate sur ses KPI, répondant ainsi parfaitement au besoin initial de digitalisation. L'ensemble des objectifs définis dans le cahier des charges ont été atteints dans le respect du calendrier du stage.
+
+\section{Conclusion}
+La phase de réalisation a permis d'aboutir à une application robuste, sécurisée et ergonomique, répondant en tous points aux exigences du cahier des charges du Riad Timskrine. Chaque module développé — de la vitrine publique au tableau de bord analytique, en passant par le système de demande de devis et l'authentification sécurisée — a été conçu pour résoudre une problématique métier concrète identifiée lors de l'étude de l'existant.
+
+\newpage
+
+% ==============================================================================
+% CONCLUSION GÉNÉRALE
+% ==============================================================================
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+
+Ce stage d'été effectué au sein du Riad Timskrine constitue une expérience professionnelle et académique particulièrement enrichissante. Le projet a permis d'apporter une réponse concrète et moderne au besoin de digitalisation de l'établissement.
+
+\section*{Bilan des Réalisations}
+Tous les objectifs fixés au début du projet ont été atteints avec succès :
+\begin{itemize}
+    \item Conception et mise en ligne d'un portail web vitrine élégant et responsive valorisant l'offre du Riad.
+    \item Déploiement d'un système fluide de demande de devis en ligne avec notifications automatiques par courrier électronique via Gmail SMTP.
+    \item Développement d'un back-office d'administration complet sécurisé par Google OAuth 2.0~[3] et identifiants classiques.
+    \item Mise en place d'un tableau de bord décisionnel doté d'indicateurs de performance (KPI).
+\end{itemize}
+
+\section*{Apports Personnels et Académiques}
+Sur le plan technique, ce stage m'a permis d'approfondir mes compétences dans l'écosystème Laravel~[1] et Next.js~[2], la maîtrise des architectures découplées (API REST~[9]), l'intégration de protocoles d'authentification tierce (OAuth 2.0~[3][7]) ainsi que la gestion optimisée des bases de données MySQL~[10]. Sur le plan méthodologique et humain, j'ai pu expérimenter le travail selon les méthodes Agiles (Scrum~[8]), la gestion des délais et la communication avec les acteurs du métier hôtelier.
+
+\section*{Perspectives d'évolution}
+Plusieurs axes d'amélioration peuvent être envisagés pour faire évoluer la plateforme Riad Timskrine :
+\begin{enumerate}
+    \item \textbf{Paiement en ligne sécurisé :} Intégrer un module de paiement électronique (Stripe / CMI) pour permettre l'acompte direct des réservations.
+    \item \textbf{Channel Manager :} Synchroniser les disponibilités avec Booking.com et Airbnb de manière automatisée.
+    \item \textbf{Tests automatisés :} Mise en place d'une suite de tests PHPUnit complète et d'une intégration continue (CI).
+\end{enumerate}
+
+\newpage
+
+% ==============================================================================
+% RÉFÉRENCES
+% ==============================================================================
+\chapter*{Références}
+\addcontentsline{toc}{chapter}{Références}
+
+\begin{enumerate}[label={[\arabic*]}]
+    \item Taylor Otwell, « Laravel Documentation (v12.x) », Official Laravel Docs, 2025.\\URL : \url{https://laravel.com/docs}, consulté le 18/09/2026.
+    \item Vercel Inc., « Next.js Documentation (v16) », 2025.\\URL : \url{https://nextjs.org/docs}, consulté le 18/09/2026.
+    \item Google Developers, « Using OAuth 2.0 for Web Server Applications »,\\ Google Identity Platform, 2024.\\URL : \url{https://developers.google.com/identity/protocols/oauth2}, consulté le 18/09/2026.
+    \item Tailwind Labs, « Tailwind CSS Documentation (v4) », 2025.\\URL : \url{https://tailwindcss.com/docs}, consulté le 18/09/2026.
+    \item Meta Platforms, « React Documentation (v19) », 2025.\\URL : \url{https://react.dev}, consulté le 18/09/2026.
+    \item Organisation Mondiale du Tourisme (UNWTO), « Digital Transformation in Tourism »,\\ UNWTO Guidelines, 2024.\\URL : \url{https://www.unwto.org/digital-transformation}, consulté le 18/09/2026.
+    \item D. Hardt (Ed.), « The OAuth 2.0 Authorization Framework »,\\ IETF RFC 6749, Octobre 2012.\\URL : \url{https://datatracker.ietf.org/doc/html/rfc6749}, consulté le 18/09/2026.
+    \item K. Schwaber et J. Sutherland, « The Scrum Guide »,\\ Scrum.org, Novembre 2020.\\URL : \url{https://scrumguides.org/scrum-guide.html}, consulté le 18/09/2026.
+    \item R. T. Fielding, « Architectural Styles and the Design of Network-based Software Architectures »,\\ Thèse de doctorat, Univ. of California, Irvine, Chap. 5 : REST, 2000.\\URL : \url{https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm}, consulté le 18/09/2026.
+    \item Oracle Corporation, « MySQL 8.0 Reference Manual », 2024.\\URL : \url{https://dev.mysql.com/doc/refman/8.0/en/}, consulté le 18/09/2026.
+\end{enumerate}
+
+\newpage
+
+% ==============================================================================
+% ANNEXES
+% ==============================================================================
+\chapter*{Annexes}
+\addcontentsline{toc}{chapter}{Annexes}
+\vspace{1cm}
+
+\section*{Annexe A : Informations administratives du stage}
+\vspace{0.5cm}
+
+\noindent \textbf{Nom et prénom de l'élève ingénieur stagiaire :} Ibrahim OURHANIM\\[0.3cm]
+\textbf{Spécialité :} Ingénierie Informatique et Réseaux (IIR)\\[0.8cm]
+\textbf{Intitulé du travail :}\\
+Conception et Réalisation d'une Plateforme Web de Gestion et de Réservation pour le Riad Timskrine\\[0.8cm]
+\textbf{Organisme d'accueil :}\\
+Riad Timskrine — Vallée de l'Ourika, Marrakech, Maroc\\[0.8cm]
+\textbf{Encadrement professionnel dans la société d'accueil :}\\
+M. Soufiane El Kharoua\\[0.8cm]
+\textbf{Etablissement d'origine :}\\
+Ecole Marocaine des Sciences de l'Ingénieur - EMSI\\[0.8cm]
+\textbf{Encadrement pédagogique dans l'EMSI :}\\
+Mme Farah Sniba\\[0.8cm]
+\textbf{Date du début et de fin de stage :}\\
+Du 01 Juillet 2026 au 01 Août 2026
+
+\end{document}
